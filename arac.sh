@@ -15,11 +15,16 @@ log_yaz() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_DOSYASI"
 }
 
+# Hata mesajını hem ekrana hem loga yazar
+hata_ver() {
+    echo "Hata: $1" >&2
+    log_yaz "HATA: $1"
+}
+
 # Hedef dizin var mı kontrol eder
 dizin_kontrol() {
     if [[ ! -d "$HEDEF_DIZIN" ]]; then
-        echo "Hata: Dizin bulunamadı: $HEDEF_DIZIN" >&2
-        log_yaz "HATA: Dizin bulunamadı: $HEDEF_DIZIN"
+        hata_ver "Dizin bulunamadı: $HEDEF_DIZIN"
         return 1
     fi
 }
@@ -65,12 +70,97 @@ betik_bul() {
     sonuc_goster "Çalıştırılabilir betik" "${betikler[@]}"
 }
 
+# Dosya var mı ve sembolik bağ değil mi kontrol eder
+dosya_kontrol() {
+    if [[ ! -e "$1" || -L "$1" ]]; then
+        hata_ver "Geçerli bir dosya değil: $1"
+        return 1
+    fi
+}
+
+# Değişiklikten önce izin ve sahip bilgisini saklar (son işlem için)
+izin_yedekle() {
+    stat -c '%a|%u|%g|%n' "$(realpath "$1")" > "$YEDEK_DOSYASI" 2>> "$LOG_DOSYASI" || {
+        hata_ver "Eski izinler kaydedilemedi"
+        return 1
+    }
+    # sudo ile oluşan dosya normal kullanıcıda kalsın
+    if [[ -n "$SUDO_USER" ]]; then
+        chown "$SUDO_USER" "$YEDEK_DOSYASI"
+    fi
+}
+
+# Kullanım: izin_degistir 644 dosya
+izin_degistir() {
+    local mod="$1" yol="$2"
+    if ! grep -Eq '^[0-7]{3}$' <<< "$mod"; then
+        hata_ver "İzin 3 haneli olmalı (örnek: 644). Girilen: $mod"
+        return 1
+    fi
+    dosya_kontrol "$yol" || return 1
+    izin_yedekle "$yol" || return 1
+
+    if chmod "$mod" "$yol" 2>> "$LOG_DOSYASI"; then
+        echo "İzin değiştirildi: $yol -> $mod"
+        log_yaz "İzin değiştirildi: $yol -> $mod"
+    else
+        hata_ver "İzin değiştirilemedi, sudo ile deneyin: $yol"
+        return 1
+    fi
+}
+
+# Kullanım: sahip_degistir kullanici[:grup] dosya
+sahip_degistir() {
+    local sahip="$1" yol="$2"
+    if [[ -z "$sahip" ]] || ! id "${sahip%%:*}" > /dev/null 2>> "$LOG_DOSYASI"; then
+        hata_ver "Böyle bir kullanıcı yok: $sahip"
+        return 1
+    fi
+    dosya_kontrol "$yol" || return 1
+    izin_yedekle "$yol" || return 1
+
+    if chown "$sahip" "$yol" 2>> "$LOG_DOSYASI"; then
+        echo "Sahip değiştirildi: $yol -> $sahip"
+        log_yaz "Sahip değiştirildi: $yol -> $sahip"
+    else
+        hata_ver "Sahip değiştirilemedi, sudo ile deneyin: $yol"
+        return 1
+    fi
+}
+
+# Son değişiklikten önceki izin ve sahibi geri yükler
+geri_al() {
+    local mod uid gid yol hata=0
+    if [[ ! -s "$YEDEK_DOSYASI" ]]; then
+        hata_ver "Geri alınacak bir işlem yok"
+        return 1
+    fi
+
+    while IFS='|' read -r mod uid gid yol; do
+        if [[ "$(stat -c '%u:%g' "$yol" 2>> "$LOG_DOSYASI")" != "$uid:$gid" ]]; then
+            chown "$uid:$gid" "$yol" 2>> "$LOG_DOSYASI" || hata=1
+        fi
+        chmod "$mod" "$yol" 2>> "$LOG_DOSYASI" || hata=1
+    done < "$YEDEK_DOSYASI"
+
+    if (( hata == 0 )); then
+        echo "Eski izinler geri yüklendi."
+        log_yaz "Geri alma tamamlandı"
+    else
+        hata_ver "Geri alınamadı, sudo ile deneyin"
+        return 1
+    fi
+}
+
 yardim() {
     echo "Kullanım: ./arac.sh [parametre]"
-    echo "  --yardim         Bu yardım metnini gösterir"
-    echo "  --yazilabilir    Herkese yazılabilir dosyaları listeler"
-    echo "  --sahipsiz       Sahibi olmayan dosyaları listeler"
-    echo "  --betikler       Çalıştırılabilir betikleri listeler"
+    echo "  --yardim                    Bu yardım metnini gösterir"
+    echo "  --yazilabilir               Herkese yazılabilir dosyaları listeler"
+    echo "  --sahipsiz                  Sahibi olmayan dosyaları listeler"
+    echo "  --betikler                  Çalıştırılabilir betikleri listeler"
+    echo "  --izin MOD DOSYA            Dosyanın iznini değiştirir"
+    echo "  --sahip KULLANICI DOSYA     Dosyanın sahibini değiştirir"
+    echo "  --geri-al                   Son değişikliği geri alır"
 }
 
 case "$1" in
@@ -86,9 +176,17 @@ case "$1" in
     --betikler)
         betik_bul
         ;;
+    --izin)
+        izin_degistir "$2" "$3"
+        ;;
+    --sahip)
+        sahip_degistir "$2" "$3"
+        ;;
+    --geri-al)
+        geri_al
+        ;;
     *)
-        echo "Hata: Bilinmeyen parametre: $1" >&2
-        log_yaz "HATA: Bilinmeyen parametre: $1"
+        hata_ver "Bilinmeyen parametre: $1"
         exit 1
         ;;
 esac
