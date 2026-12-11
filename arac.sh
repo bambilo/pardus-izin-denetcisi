@@ -155,6 +155,7 @@ geri_al() {
 source "$BETIK_DIZINI/sablon.sh"
 source "$BETIK_DIZINI/kontrol.sh"
 source "$BETIK_DIZINI/rapor.sh"
+source "$BETIK_DIZINI/cron.sh"
 
 bagimlilik_kontrol find stat grep getent || exit 1
 
@@ -169,6 +170,8 @@ yardim() {
     echo "  --geri-al                   Son değişikliği geri alır"
     echo "  --sablon                    Dizine izin şablonu uygular"
     echo "  --rapor                     Riskli dosya raporu oluşturur"
+    echo "  --cron-ekle                 Raporu zamanlar"
+    echo "  --cron-kaldir               Zamanlamayı kaldırır"
 }
 
 case "$1" in
@@ -195,6 +198,12 @@ case "$1" in
         ;;
     --rapor)
         rapor_olustur
+        ;;
+    --cron-ekle)
+        cron_ekle
+        ;;
+    --cron-kaldir)
+        cron_kaldir
         ;;
     --geri-al)
         geri_al
