@@ -152,6 +152,8 @@ geri_al() {
     fi
 }
 
+source "$BETIK_DIZINI/sablon.sh"
+
 yardim() {
     echo "Kullanım: ./arac.sh [parametre]"
     echo "  --yardim                    Bu yardım metnini gösterir"
@@ -161,6 +163,7 @@ yardim() {
     echo "  --izin MOD DOSYA            Dosyanın iznini değiştirir"
     echo "  --sahip KULLANICI DOSYA     Dosyanın sahibini değiştirir"
     echo "  --geri-al                   Son değişikliği geri alır"
+    echo "  --sablon                    Dizine izin şablonu uygular"
 }
 
 case "$1" in
@@ -181,6 +184,9 @@ case "$1" in
         ;;
     --sahip)
         sahip_degistir "$2" "$3"
+        ;;
+    --sablon)
+        sablon_uygula
         ;;
     --geri-al)
         geri_al
