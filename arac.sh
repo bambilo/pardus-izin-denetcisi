@@ -153,6 +153,10 @@ geri_al() {
 }
 
 source "$BETIK_DIZINI/sablon.sh"
+source "$BETIK_DIZINI/kontrol.sh"
+source "$BETIK_DIZINI/rapor.sh"
+
+bagimlilik_kontrol find stat grep getent || exit 1
 
 yardim() {
     echo "Kullanım: ./arac.sh [parametre]"
@@ -164,6 +168,7 @@ yardim() {
     echo "  --sahip KULLANICI DOSYA     Dosyanın sahibini değiştirir"
     echo "  --geri-al                   Son değişikliği geri alır"
     echo "  --sablon                    Dizine izin şablonu uygular"
+    echo "  --rapor                     Riskli dosya raporu oluşturur"
 }
 
 case "$1" in
@@ -187,6 +192,9 @@ case "$1" in
         ;;
     --sablon)
         sablon_uygula
+        ;;
+    --rapor)
+        rapor_olustur
         ;;
     --geri-al)
         geri_al
