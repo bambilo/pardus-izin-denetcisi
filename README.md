@@ -30,6 +30,7 @@ Gerekli paketler: zenity (pencere arayüzü), whiptail (terminal menüsü), cron
 
 ## Kullanım
 Taranacak klasör `ayarlar.conf` dosyasındaki `HEDEF_DIZIN` satırında yazıyor, varsayılanı `~/test_alani`. Tek seferlik değiştirmek için: `HEDEF_DIZIN=/baska/klasor ./arac.sh --rapor`
+```
 ./arac.sh --gui pencere arayüzü
 ./arac.sh --tui terminal menüsü
 ./arac.sh --yazilabilir herkese yazılabilir dosyalar
@@ -42,6 +43,7 @@ sudo ./arac.sh --sahip kisi dosya sahip değiştir
 ./arac.sh --rapor rapor.txt oluştur
 ./arac.sh --cron-ekle raporu zamanla (saati ayarlar.conf'ta)
 ./arac.sh --cron-kaldir zamanlamayı kaldır
+```
 
 Yapılan işlemler ve hatalar `islemler.log` dosyasına tarihle yazılıyor.
 
@@ -61,7 +63,7 @@ whiptail arayüzü:
 | 2 | Cron ile zamanlama | `cron.sh:5` (ekleme), `cron.sh:20` (kaldırma) |
 | 3 | Günlük tutma | `arac.sh:15-16` (`>>`), `arac.sh:48` (`2>>`) |
 | 4 | Fonksiyonlar | `arac.sh:15`, `:20`, `:34`, `:75`, `sablon.sh:3`, `rapor.sh:3`, `cron.sh:5` |
-| 5 | Koşul ve döngü | `if`: `arac.sh:27`, `for`: `arac.sh:66`, `case`: `arac.sh:` satır 182 |
+| 5 | Koşul ve döngü | `if`: `arac.sh:27`, `for`: `arac.sh:66`, `case`: `arac.sh:182` |
 | 6 | Dizi | `arac.sh:46` ve `:48` (`dosyalar` dizisi) |
 | 7 | Pipe zinciri | `rapor.sh:17` (`find`, `sort`, `uniq`, `sort`) |
 | 8 | Düzenli ifade | `arac.sh:97` (`grep -Eq '^[0-7]{3}$'`) |
