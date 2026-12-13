@@ -156,6 +156,7 @@ source "$BETIK_DIZINI/sablon.sh"
 source "$BETIK_DIZINI/kontrol.sh"
 source "$BETIK_DIZINI/rapor.sh"
 source "$BETIK_DIZINI/cron.sh"
+source "$BETIK_DIZINI/tui.sh"
 
 bagimlilik_kontrol find stat grep getent || exit 1
 
@@ -172,6 +173,7 @@ yardim() {
     echo "  --rapor                     Riskli dosya raporu oluşturur"
     echo "  --cron-ekle                 Raporu zamanlar"
     echo "  --cron-kaldir               Zamanlamayı kaldırır"
+    echo "  --tui                       Terminal menüsünü açar"
 }
 
 case "$1" in
@@ -204,6 +206,9 @@ case "$1" in
         ;;
     --cron-kaldir)
         cron_kaldir
+        ;;
+    --tui)
+        tui_menu
         ;;
     --geri-al)
         geri_al
