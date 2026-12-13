@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Gerekli komutlar kurulu mu kontrol eder
 bagimlilik_kontrol() {
     local komut eksik=()

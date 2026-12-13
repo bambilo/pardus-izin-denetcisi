@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Riskli dosyaların raporunu dosyaya yazar
 rapor_olustur() {
     dizin_kontrol || return 1

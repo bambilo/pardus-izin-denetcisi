@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Rapor işlevini crontab'a ekler ve kaldırır
 CRON_ETIKET="# izin-denetcisi"
 

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Hedef dizine izin şablonu uygular (arac.sh tarafından yüklenir)
 sablon_uygula() {
     local hedef hata=0

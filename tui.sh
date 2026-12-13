@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # whiptail ile terminal arayüzü (işi arac.sh'taki fonksiyonlar yapar)
 
 # Metni kaydırılabilir pencerede gösterir

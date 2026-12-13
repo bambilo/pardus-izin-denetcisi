@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC1090,SC1091
 # Pardus Dosya İzin Denetçisi
 
 BETIK_DIZINI="$(cd "$(dirname "$0")" && pwd)"
@@ -157,6 +158,7 @@ source "$BETIK_DIZINI/kontrol.sh"
 source "$BETIK_DIZINI/rapor.sh"
 source "$BETIK_DIZINI/cron.sh"
 source "$BETIK_DIZINI/tui.sh"
+source "$BETIK_DIZINI/gui.sh"
 
 bagimlilik_kontrol find stat grep getent || exit 1
 
@@ -174,6 +176,7 @@ yardim() {
     echo "  --cron-ekle                 Raporu zamanlar"
     echo "  --cron-kaldir               Zamanlamayı kaldırır"
     echo "  --tui                       Terminal menüsünü açar"
+    echo "  --gui                       Grafik arayüzü açar"
 }
 
 case "$1" in
@@ -209,6 +212,9 @@ case "$1" in
         ;;
     --tui)
         tui_menu
+        ;;
+    --gui)
+        gui_menu
         ;;
     --geri-al)
         geri_al
