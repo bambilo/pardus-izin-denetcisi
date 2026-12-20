@@ -4,7 +4,7 @@ BLM0365 Linux Araçları ve Kabuk Programlama dersi, 2026-2027 Güz projesi. Se�
 
 Bu bir Bash betiği. Bir klasörün içinde tehlikeli izinli dosya var mı diye bakıyor, istenirse izinleri düzeltiyor ve rapor yazıyor. Üç şekilde kullanılıyor: Zenity penceresiyle, whiptail menüsüyle ve doğrudan komut satırından. Üçü de aynı fonksiyonları çalıştırıyor.
 
-Tanıtım videosu: VIDEO_BAGLANTISI
+Tanıtım videosu: https://youtu.be/jy9d_j7DJuI
 
 ## Ne yapıyor
 - Herkesin yazabildiği dosyaları buluyor
